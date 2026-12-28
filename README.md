@@ -278,6 +278,8 @@ For GPU deployment, use a CUDA-enabled PyTorch base image and a container runtim
 
 ## Deploy on Hugging Face Spaces
 
+**Live deployment:** [Image Caption Studio](https://huggingface.co/spaces/sand27/Image_Caption)
+
 The repository includes a dedicated Gradio entry point at `app_hf.py`. It is compatible with the free Hugging Face ZeroGPU allocation and runs only the caption-generation workload on GPU.
 
 The Space uses the dependencies in `requirements_hf.txt`, rather than the full local FastAPI requirements, to stay compatible with the Python version managed by Hugging Face Spaces.
