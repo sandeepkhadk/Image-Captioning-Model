@@ -5,6 +5,7 @@ const saveSampleButton = document.querySelector("#saveSampleButton");
 const retrainButton = document.querySelector("#retrainButton");
 const trainingCaption = document.querySelector("#trainingCaption");
 const trainingStatus = document.querySelector("#trainingStatus");
+const adminToken = document.querySelector("#adminToken");
 
 function setupDropzone(dropzone, input, label) {
   input.addEventListener("change", () => {
@@ -36,6 +37,10 @@ captionFile.addEventListener("change", () => {
 
 function trainingFormReady() {
   saveSampleButton.disabled = !(trainingFile.files.length && trainingCaption.value.trim());
+}
+
+function adminHeaders() {
+  return adminToken.value ? { "X-Admin-Token": adminToken.value } : {};
 }
 trainingFile.addEventListener("change", trainingFormReady);
 trainingCaption.addEventListener("input", trainingFormReady);
@@ -88,7 +93,11 @@ saveSampleButton.addEventListener("click", async () => {
   form.append("file", trainingFile.files[0]);
   form.append("caption", trainingCaption.value.trim());
   try {
-    const response = await fetch("/api/training-samples", { method: "POST", body: form });
+    const response = await fetch("/api/training-samples", {
+      method: "POST",
+      body: form,
+      headers: adminHeaders(),
+    });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Could not save sample");
     trainingCaption.value = "";
@@ -108,7 +117,11 @@ retrainButton.addEventListener("click", async () => {
   const form = new FormData();
   form.append("include_dataset", document.querySelector("#includeFlickr").checked ? "true" : "false");
   try {
-    const response = await fetch("/api/retrain", { method: "POST", body: form });
+    const response = await fetch("/api/retrain", {
+      method: "POST",
+      body: form,
+      headers: adminHeaders(),
+    });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Could not start retraining");
     trainingStatus.textContent = "running: Fine-tuning started";

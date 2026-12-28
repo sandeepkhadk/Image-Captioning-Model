@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+import app as application
 from app import app
 
 
@@ -22,3 +23,9 @@ def test_model_info():
     response = client.get("/api/model")
     assert response.status_code == 200
     assert "model" in response.json()
+
+
+def test_retraining_endpoint_honors_admin_token(monkeypatch):
+    monkeypatch.setattr(application, "ADMIN_TOKEN", "test-secret")
+    response = client.post("/api/retrain", data={"include_dataset": "false"})
+    assert response.status_code == 401

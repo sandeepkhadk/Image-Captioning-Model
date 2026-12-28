@@ -1,3 +1,22 @@
+---
+title: Image Caption Studio
+emoji: 🖼️
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 7860
+suggested_hardware: t4-small
+fullWidth: true
+short_description: Generate image captions and fine-tune BLIP with new examples.
+models:
+  - Salesforce/blip-image-captioning-base
+tags:
+  - image-to-text
+  - image-captioning
+  - transformers
+  - fastapi
+---
+
 # Image Caption Studio
 
 Image Caption Studio is a production-oriented, end-to-end FastAPI application that:
@@ -105,6 +124,9 @@ The first caption request downloads the base model from Hugging Face. Internet a
 | --- | --- | --- |
 | `CAPTION_MODEL_ID` | `Salesforce/blip-image-captioning-base` | Base or alternative compatible BLIP model |
 | `MAX_UPLOAD_BYTES` | `15000000` | Maximum image upload size, approximately 15 MB |
+| `DATA_DIR` | `data` | Directory used for uploaded training images, records, status, and logs |
+| `MODEL_DIR` | `models/captioner` | Directory containing the active fine-tuned model |
+| `ADMIN_TOKEN` | unset | Optional token required by training-data and retraining endpoints |
 
 ## Using the web interface
 
@@ -253,6 +275,27 @@ docker run --rm -p 8000:8000 `
 ```
 
 For GPU deployment, use a CUDA-enabled PyTorch base image and a container runtime configured for GPU access. CPU inference and retraining are also supported, but retraining is significantly slower.
+
+## Deploy on Hugging Face Spaces
+
+The repository includes Hugging Face Spaces metadata at the top of this README and a Docker image configured for port `7860`.
+
+1. Create a Docker SDK Space at `https://huggingface.co/new-space`.
+2. Choose a GPU hardware flavor. `t4-small` is the suggested minimum.
+3. In **Space Settings**, attach a Storage Bucket if training data and fine-tuned models must survive restarts.
+4. Add these Space variables:
+   - `CAPTION_MODEL_ID=Salesforce/blip-image-captioning-base`
+   - `DATA_DIR=/data/caption-studio`
+   - `MODEL_DIR=/data/caption-studio/models/captioner`
+5. Add a strong `ADMIN_TOKEN` Space secret if the training endpoints are publicly reachable.
+6. Push this repository to the Space's Git remote:
+
+```powershell
+git remote add space https://huggingface.co/spaces/YOUR_USERNAME/YOUR_SPACE
+git push space main
+```
+
+Large datasets and generated model checkpoints should be persisted to `/data` or an external bucket rather than committed to the Space repository. Files written to the container filesystem alone are lost when the Space restarts.
 
 ## Testing
 

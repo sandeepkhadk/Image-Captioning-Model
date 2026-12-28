@@ -70,7 +70,7 @@ h2 { margin: 0; font-size: 20px; }
 .result p { margin: 8px 0 0; line-height: 1.55; font-size: 18px; }
 .field { display: grid; gap: 8px; margin-top: 14px; }
 .field span { color: var(--muted); font-size: 13px; }
-textarea { resize: vertical; border: 1px solid var(--line); border-radius: 10px; background: #0d1117; color: var(--text); padding: 12px; font: inherit; }
+textarea, .field input { resize: vertical; border: 1px solid var(--line); border-radius: 10px; background: #0d1117; color: var(--text); padding: 12px; font: inherit; }
 .divider { height: 1px; background: var(--line); margin: 18px 0; }
 .training-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .training-row > div { display: grid; gap: 4px; }

@@ -6,22 +6,21 @@ import sys
 import threading
 import uuid
 from pathlib import Path
-from typing import Optional
-
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.getenv("DATA_DIR", str(BASE_DIR / "data")))
 UPLOAD_DIR = DATA_DIR / "training_images"
 TRAINING_DATA = DATA_DIR / "training_samples.jsonl"
-MODEL_DIR = BASE_DIR / "models" / "captioner"
+MODEL_DIR = Path(os.getenv("MODEL_DIR", str(BASE_DIR / "models" / "captioner")))
 STATUS_FILE = DATA_DIR / "training_status.json"
 MODEL_ID = os.getenv("CAPTION_MODEL_ID", "Salesforce/blip-image-captioning-base")
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", "15_000_000"))
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN")
 
 for directory in (DATA_DIR, UPLOAD_DIR, MODEL_DIR.parent, BASE_DIR / "static", BASE_DIR / "templates"):
     directory.mkdir(parents=True, exist_ok=True)
@@ -48,6 +47,11 @@ def read_status() -> dict:
         return json.loads(STATUS_FILE.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return {"status": "idle", "message": "Training status is unavailable"}
+
+
+def require_admin_token(x_admin_token: str | None) -> None:
+    if ADMIN_TOKEN and x_admin_token != ADMIN_TOKEN:
+        raise HTTPException(status_code=401, detail="A valid admin token is required")
 
 
 def load_caption_model():
@@ -135,7 +139,12 @@ async def generate_caption(file: UploadFile = File(...), max_new_tokens: int = F
 
 
 @app.post("/api/training-samples")
-async def add_training_sample(file: UploadFile = File(...), caption: str = Form(...)):
+async def add_training_sample(
+    file: UploadFile = File(...),
+    caption: str = Form(...),
+    x_admin_token: str | None = Header(default=None),
+):
+    require_admin_token(x_admin_token)
     caption = " ".join(caption.strip().split())
     if len(caption) < 3:
         raise HTTPException(status_code=400, detail="Caption must contain at least 3 characters")
@@ -196,7 +205,11 @@ def training_process(log_path: Path, include_dataset: bool) -> None:
 
 
 @app.post("/api/retrain")
-def retrain(include_dataset: bool = Form(False)):
+def retrain(
+    include_dataset: bool = Form(False),
+    x_admin_token: str | None = Header(default=None),
+):
+    require_admin_token(x_admin_token)
     status = read_status()
     if status.get("status") == "running":
         raise HTTPException(status_code=409, detail="A retraining job is already running")
