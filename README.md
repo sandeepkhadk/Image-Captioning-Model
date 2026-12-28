@@ -6,7 +6,7 @@ colorTo: blue
 sdk: gradio
 app_file: app_hf.py
 fullWidth: true
-short_description: Generate image captions and fine-tune BLIP with new examples.
+short_description: Generate image captions with BLIP on free ZeroGPU.
 models:
   - Salesforce/blip-image-captioning-base
 tags:
@@ -19,7 +19,7 @@ tags:
 
 # Image Caption Studio
 
-Image Caption Studio is a production-oriented, end-to-end FastAPI application that:
+`Image Caption Studio is a production-oriented, end-to-end FastAPI application that:
 
 - uploads and previews an image in the browser;
 - generates a natural-language caption with a vision-language model;
@@ -28,7 +28,7 @@ Image Caption Studio is a production-oriented, end-to-end FastAPI application th
 - exposes health, model, training, and log endpoints for deployment monitoring.
 
 The application does not depend on the original TensorFlow/Xception caption files at runtime.
-
+`
 ## Model used
 
 ### Inference model
