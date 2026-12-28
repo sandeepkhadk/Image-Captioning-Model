@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image Caption Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">PRODUCTION</p>
+        <h1>Image Caption Studio</h1>
+      </div>
+      <div class="status-pill" id="modelStatus">Checking model...</div>
+    </header>
+
+    <section class="grid">
+      <article class="card caption-card">
+        <div class="card-heading">
+          <h2>Generate caption</h2>
+          <span>Upload an image</span>
+        </div>
+        <label class="dropzone" id="captionDropzone">
+          <input id="captionFile" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="drop-icon" aria-hidden="true">↑</div>
+          <strong id="captionFileName">Drop an image or browse</strong>
+          <small>JPEG, PNG or WebP · 15 MB maximum</small>
+        </label>
+        <button class="primary" id="captionButton" disabled>Generate caption</button>
+        <div class="result" id="captionResult" hidden>
+          <span>Caption</span>
+          <p id="captionText"></p>
+        </div>
+      </article>
+
+      <article class="card training-card">
+        <div class="card-heading">
+          <h2>Improve the model</h2>
+          <span id="sampleCount">0 samples</span>
+        </div>
+        <label class="dropzone compact" id="trainingDropzone">
+          <input id="trainingFile" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="drop-icon" aria-hidden="true">+</div>
+          <strong id="trainingFileName">Select training image</strong>
+        </label>
+        <label class="field">
+          <span>Expected caption</span>
+          <textarea id="trainingCaption" rows="3" placeholder="Describe the image precisely"></textarea>
+        </label>
+        <button class="secondary" id="saveSampleButton" disabled>Save training sample</button>
+
+        <div class="divider"></div>
+        <div class="training-row">
+          <div>
+            <strong>Fine-tune</strong>
+            <small>Requires at least 8 samples or Flickr dataset</small>
+          </div>
+          <label class="toggle">
+            <input id="includeFlickr" type="checkbox">
+            <span></span>
+            <em>Include Flickr</em>
+          </label>
+        </div>
+        <button class="primary" id="retrainButton">Start retraining</button>
+        <pre class="training-log" id="trainingStatus">No retraining has been started.</pre>
+      </article>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
