@@ -1,4 +1,4 @@
 Pillow>=12.0
-transformers>=5.27
+transformers>=4.57.3,<5.21
 accelerate>=1.16
 safetensors>=0.8
