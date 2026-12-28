@@ -297,6 +297,8 @@ git push space main
 
 Large datasets and generated model checkpoints should be persisted to `/data` or an external bucket rather than committed to the Space repository. Files written to the container filesystem alone are lost when the Space restarts.
 
+The Docker build excludes the 1 GB local Flickr8k dataset and legacy Xception scripts. On Spaces, use uploaded training samples for retraining; the optional **Include Flickr** feature is available only when the dataset is separately mounted or copied into the container.
+
 ## Testing
 
 Run the endpoint tests:

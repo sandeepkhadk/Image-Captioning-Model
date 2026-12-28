@@ -2,4 +2,11 @@
 .venv
 __pycache__
 *.pyc
+dataset
+features.p
+tokenizer.p
+descriptions.txt
+feature_extraction.py
+train_model.py
+test.py
 models/captioner/checkpoints
