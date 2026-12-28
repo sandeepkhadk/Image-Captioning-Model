@@ -3,9 +3,8 @@ title: Image Caption Studio
 emoji: 🖼️
 colorFrom: green
 colorTo: blue
-sdk: docker
-app_port: 7860
-suggested_hardware: t4-small
+sdk: gradio
+app_file: app_hf.py
 fullWidth: true
 short_description: Generate image captions and fine-tune BLIP with new examples.
 models:
@@ -14,7 +13,8 @@ tags:
   - image-to-text
   - image-captioning
   - transformers
-  - fastapi
+  - gradio
+  - zerogpu
 ---
 
 # Image Caption Studio
@@ -278,26 +278,22 @@ For GPU deployment, use a CUDA-enabled PyTorch base image and a container runtim
 
 ## Deploy on Hugging Face Spaces
 
-The repository includes Hugging Face Spaces metadata at the top of this README and a Docker image configured for port `7860`.
+The repository includes a dedicated Gradio entry point at `app_hf.py`. It is compatible with the free Hugging Face ZeroGPU allocation and runs only the caption-generation workload on GPU.
 
-1. Create a Docker SDK Space at `https://huggingface.co/new-space`.
-2. Choose a GPU hardware flavor. `t4-small` is the suggested minimum.
-3. In **Space Settings**, attach a Storage Bucket if training data and fine-tuned models must survive restarts.
-4. Add these Space variables:
-   - `CAPTION_MODEL_ID=Salesforce/blip-image-captioning-base`
-   - `DATA_DIR=/data/caption-studio`
-   - `MODEL_DIR=/data/caption-studio/models/captioner`
-5. Add a strong `ADMIN_TOKEN` Space secret if the training endpoints are publicly reachable.
-6. Push this repository to the Space's Git remote:
+1. Use a Hugging Face personal account with a verified email and an age of at least 30 days.
+2. Create a **Gradio SDK** Space at `https://huggingface.co/new-space`. Keep it public for the free option.
+3. Select **ZeroGPU** in the Space hardware settings.
+4. Optionally set `CAPTION_MODEL_ID` to another compatible BLIP checkpoint.
+5. Push this repository to the Space's Git remote:
 
 ```powershell
 git remote add space https://huggingface.co/spaces/YOUR_USERNAME/YOUR_SPACE
 git push space main
 ```
 
-Large datasets and generated model checkpoints should be persisted to `/data` or an external bucket rather than committed to the Space repository. Files written to the container filesystem alone are lost when the Space restarts.
+ZeroGPU is intended for short inference calls and supplies a free daily quota. Public retraining is not exposed by `app_hf.py`; use the local FastAPI application and `fine_tune.py`, then publish the resulting compatible checkpoint to Hugging Face if you want the Space to use it.
 
-The Docker build excludes the 1 GB local Flickr8k dataset and legacy Xception scripts. On Spaces, use uploaded training samples for retraining; the optional **Include Flickr** feature is available only when the dataset is separately mounted or copied into the container.
+The optional Docker configuration remains available for self-hosting, but new Hugging Face Docker Spaces require a paid plan.
 
 ## Testing
 
@@ -310,7 +306,7 @@ Run the endpoint tests:
 Compile the Python sources:
 
 ```powershell
-.\.venv\Scripts\python.exe -m compileall -q app.py fine_tune.py test_app.py
+.\.venv\Scripts\python.exe -m compileall -q app.py app_hf.py fine_tune.py test_app.py
 ```
 
 ## Production considerations

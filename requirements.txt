@@ -2,7 +2,9 @@ fastapi==0.169.1
 uvicorn[standard]==0.58.0
 python-multipart==0.0.37
 Pillow>=12.0
-torch>=2.4
+torch>=2.8
 torchvision>=0.20
 transformers>=5.27
 accelerate>=1.16
+gradio>=5
+spaces>=0.50
