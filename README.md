@@ -280,6 +280,8 @@ For GPU deployment, use a CUDA-enabled PyTorch base image and a container runtim
 
 The repository includes a dedicated Gradio entry point at `app_hf.py`. It is compatible with the free Hugging Face ZeroGPU allocation and runs only the caption-generation workload on GPU.
 
+The Space uses the dependencies in `requirements_hf.txt`, rather than the full local FastAPI requirements, to stay compatible with the Python version managed by Hugging Face Spaces.
+
 1. Use a Hugging Face personal account with a verified email and an age of at least 30 days.
 2. Create a **Gradio SDK** Space at `https://huggingface.co/new-space`. Keep it public for the free option.
 3. Select **ZeroGPU** in the Space hardware settings.
